@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "953930016678",
+    "project_id": "phantom-3f6b3",
+    "storage_bucket": "phantom-3f6b3.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:953930016678:android:c980de7075730c42b91167",
+        "android_client_info": {
+          "package_name": "phantom.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBsoQuze3yX_FY89OTdtjP8otZmLLxKPJc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

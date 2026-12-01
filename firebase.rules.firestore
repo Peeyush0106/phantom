@@ -1,0 +1,15 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId} {
+      // Owner-only access. The password field is intentionally present for
+      // the project's disposable testing accounts; it is plaintext.
+      allow create, read, update, delete: if request.auth != null
+        && request.auth.uid == userId;
+
+      match /media/{assetId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+    }
+  }
+}
