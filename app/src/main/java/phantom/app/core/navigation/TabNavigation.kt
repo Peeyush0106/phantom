@@ -28,25 +28,28 @@ fun NavHostController.navigateToTab(tab: BottomTab) {
 }
 
 /**
+ * Every [Destination] in this app is a parameterless `data object`, so
+ * Navigation Compose's type-safe routing generates its route string as
+ * simply the class's fully-qualified name (there are no fields to encode as
+ * path/query segments). That makes plain string equality on
+ * [NavDestination.route] a reliable way to ask "is this destination of type
+ * T" — and, unlike `hasRoute<T>()`, it only depends on a single stable
+ * property that has existed on [NavDestination] since long before type-safe
+ * routes, so it isn't sensitive to exactly which navigation-compose version
+ * ends up resolved.
+ */
+private fun routeOf(destination: Destination): String? = destination::class.qualifiedName
+
+/**
  * Maps the current back-stack destination to the bottom-nav tab it belongs
- * to, if any. `hasRoute<T>()` is a reified inline function — it needs a
- * compile-time type argument, so this can't be written generically over
- * `BottomTab.entries` (there's no KClass-accepting overload to reflect with
- * at runtime); each tab's membership is checked explicitly instead. Each
- * check walks the destination's `hierarchy`, which includes ancestor nested
- * graphs, so e.g. being on `ProtectResult` (inside the `ProtectGraph` nested
- * graph) still matches `ProtectGraph` and resolves to the Protect tab.
+ * to, if any. Walks [NavDestination.hierarchy] (the destination itself plus
+ * every ancestor nested graph), so e.g. being on `ProtectResult` — inside
+ * the `ProtectGraph` nested graph — still matches `ProtectGraph`'s route and
+ * resolves to the Protect tab.
  */
 fun NavDestination?.toBottomTabOrNull(): BottomTab? {
-    val h = this?.hierarchy ?: return null
-    return when {
-        h.any { it.hasRoute<Destination.Home>() } -> BottomTab.HOME
-        h.any { it.hasRoute<Destination.ProtectGraph>() } -> BottomTab.PROTECT
-        h.any { it.hasRoute<Destination.DetectGraph>() } -> BottomTab.DETECT
-        h.any { it.hasRoute<Destination.Share>() } -> BottomTab.SHARE
-        h.any { it.hasRoute<Destination.ProfileGraph>() } -> BottomTab.PROFILE
-        else -> null
-    }
+    val routes = this?.hierarchy?.mapNotNull { it.route }?.toSet() ?: return null
+    return BottomTab.entries.firstOrNull { tab -> routeOf(tab.destination) in routes }
 }
 
 /**
@@ -56,10 +59,10 @@ fun NavDestination?.toBottomTabOrNull(): BottomTab? {
  * go within that tab).
  */
 fun NavDestination?.isTabRoot(): Boolean {
-    val current = this ?: return false
-    return current.hasRoute<Destination.Home>() ||
-        current.hasRoute<Destination.ProtectGallery>() ||
-        current.hasRoute<Destination.DetectGallery>() ||
-        current.hasRoute<Destination.Share>() ||
-        current.hasRoute<Destination.Profile>()
+    val route = this?.route ?: return false
+    return route == routeOf(Destination.Home) ||
+        route == routeOf(Destination.ProtectGallery) ||
+        route == routeOf(Destination.DetectGallery) ||
+        route == routeOf(Destination.Share) ||
+        route == routeOf(Destination.Profile)
 }
