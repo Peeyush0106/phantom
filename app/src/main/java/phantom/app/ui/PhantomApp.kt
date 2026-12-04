@@ -57,7 +57,6 @@ fun PhantomApp(rootViewModel: RootViewModel = hiltViewModel()) {
                 val currentDestination = backStackEntry?.destination
 
                 val selectedTab = currentDestination.toBottomTabOrNull()
-                val showBottomNav = selectedTab != null
                 val showBack = navController.previousBackStackEntry != null && !currentDestination.isTabRoot()
 
                 Scaffold(
@@ -65,7 +64,7 @@ fun PhantomApp(rootViewModel: RootViewModel = hiltViewModel()) {
                         PhantomTopBar(showBack = showBack, onBack = { navController.popBackStack() })
                     },
                     bottomBar = {
-                        if (showBottomNav && selectedTab != null) {
+                        if (selectedTab != null) {
                             PhantomBottomBar(selected = selectedTab, onSelect = navController::navigateToTab)
                         }
                     },
