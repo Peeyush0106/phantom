@@ -3,16 +3,17 @@ package phantom.app
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.activity.enableEdgeToEdge
+import dagger.hilt.android.AndroidEntryPoint
 import phantom.app.ui.PhantomApp
-import phantom.app.ui.PhantomViewModel
 
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         setContent {
-            val vm: PhantomViewModel = viewModel()
-            PhantomApp(vm)
+            PhantomApp()
         }
     }
 }
