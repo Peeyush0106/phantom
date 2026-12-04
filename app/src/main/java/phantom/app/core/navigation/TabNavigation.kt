@@ -27,11 +27,25 @@ fun NavHostController.navigateToTab(tab: BottomTab) {
     }
 }
 
-/** Maps the current back-stack destination to the bottom-nav tab it belongs to, if any. */
+/**
+ * Maps the current back-stack destination to the bottom-nav tab it belongs
+ * to, if any. `hasRoute<T>()` is a reified inline function — it needs a
+ * compile-time type argument, so this can't be written generically over
+ * `BottomTab.entries` (there's no KClass-accepting overload to reflect with
+ * at runtime); each tab's membership is checked explicitly instead. Each
+ * check walks the destination's `hierarchy`, which includes ancestor nested
+ * graphs, so e.g. being on `ProtectResult` (inside the `ProtectGraph` nested
+ * graph) still matches `ProtectGraph` and resolves to the Protect tab.
+ */
 fun NavDestination?.toBottomTabOrNull(): BottomTab? {
-    val current = this ?: return null
-    return BottomTab.entries.firstOrNull { tab ->
-        current.hierarchy.any { it.hasRoute(tab.destination::class) }
+    val h = this?.hierarchy ?: return null
+    return when {
+        h.any { it.hasRoute<Destination.Home>() } -> BottomTab.HOME
+        h.any { it.hasRoute<Destination.ProtectGraph>() } -> BottomTab.PROTECT
+        h.any { it.hasRoute<Destination.DetectGraph>() } -> BottomTab.DETECT
+        h.any { it.hasRoute<Destination.Share>() } -> BottomTab.SHARE
+        h.any { it.hasRoute<Destination.ProfileGraph>() } -> BottomTab.PROFILE
+        else -> null
     }
 }
 

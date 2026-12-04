@@ -8,6 +8,7 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -34,6 +35,7 @@ import phantom.app.core.navigation.Destination
  * bar, camera cutout/pinhole, and similar top overlays without any manual
  * insets code in individual screens.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PhantomTopBar(showBack: Boolean, onBack: () -> Unit) {
     TopAppBar(
