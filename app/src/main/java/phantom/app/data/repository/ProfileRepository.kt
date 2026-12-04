@@ -15,6 +15,7 @@ interface ProfileRepository {
     suspend fun ensureUserDocument(uid: String, email: String)
     suspend fun profile(uid: String): Profile?
     suspend fun saveProfileDetails(uid: String, username: String, phone: String, bio: String)
+    suspend fun updateProfileFields(uid: String, username: String, phone: String, bio: String)
     suspend fun setOnboardingStep(uid: String, step: OnboardingStep)
     suspend fun uploadProfilePictures(uid: String, original: ByteArray, cropped: ByteArray)
 }
@@ -71,6 +72,27 @@ class ProfileRepositoryImpl @Inject constructor(
                 "phone" to phone.trim(),
                 "bio" to bio.trim(),
                 "onboardingStep" to OnboardingStep.WALKTHROUGH.wireValue
+            ),
+            SetOptions.merge()
+        ).await()
+        auth.currentUser?.updateProfile(
+            UserProfileChangeRequest.Builder().setDisplayName(username.trim()).build()
+        )?.await()
+    }
+
+    /**
+     * Used by the post-onboarding Edit Profile screen. Deliberately does NOT
+     * touch `onboardingStep` — unlike [saveProfileDetails], which is only
+     * for the onboarding flow and intentionally advances the step. Reusing
+     * that method here would silently regress an already-onboarded user
+     * back into onboarding on their next app launch.
+     */
+    override suspend fun updateProfileFields(uid: String, username: String, phone: String, bio: String) {
+        db.collection(USERS).document(uid).set(
+            mapOf(
+                "username" to username.trim(),
+                "phone" to phone.trim(),
+                "bio" to bio.trim()
             ),
             SetOptions.merge()
         ).await()

@@ -5,6 +5,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -21,7 +22,6 @@ import phantom.app.core.designsystem.theme.PhantomColors
 @Composable
 fun ProtectGalleryRoute(
     viewModel: ProtectViewModel,
-    onBack: () -> Unit,
     onProtected: () -> Unit
 ) {
     val state by viewModel.state.collectAsState()
@@ -31,9 +31,14 @@ fun ProtectGalleryRoute(
         if (state.protectedBytes != null) onProtected()
     }
 
-    PhantomScreen(title = "Choose an image", onBack = onBack) {
-        Column(Modifier.fillMaxSize()) {
-            Text("Select one photograph to process.", color = PhantomColors.Muted)
+    PhantomScreen {
+        Column(Modifier.fillMaxSize().padding(top = 12.dp)) {
+            ScreenTitle("Choose an image")
+            Text(
+                "Select one photograph to process.",
+                color = PhantomColors.Muted,
+                modifier = Modifier.padding(top = 6.dp)
+            )
             Spacer(Modifier.height(12.dp))
 
             MediaGrid(

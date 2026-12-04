@@ -14,17 +14,21 @@ sealed interface Destination {
     @Serializable data object SignIn : Destination
     @Serializable data object SignUp : Destination
 
-    // ---- Onboarding (nested graph) ---------------------------------------
-    @Serializable data object OnboardingGraph : Destination
+    // ---- Onboarding -------------------------------------------------------
     @Serializable data object ProfileDetails : Destination
     @Serializable data object Walkthrough : Destination
     @Serializable data object Permissions : Destination
     @Serializable data object ProfilePicture : Destination
     @Serializable data object CropEditor : Destination
 
-    // ---- Home / Settings ---------------------------------------------------
+    // ---- Home / Share --------------------------------------------------------
     @Serializable data object Home : Destination
-    @Serializable data object Settings : Destination
+    @Serializable data object Share : Destination
+
+    // ---- Profile (nested graph) ---------------------------------------------
+    @Serializable data object ProfileGraph : Destination
+    @Serializable data object Profile : Destination
+    @Serializable data object EditProfile : Destination
 
     // ---- Image Protection (nested graph) ----------------------------------
     @Serializable data object ProtectGraph : Destination

@@ -40,7 +40,10 @@ fun ProtectResultRoute(
             SectionKicker("Process complete")
             ScreenTitle("Protected copy created.")
             Text(
-                "Experimental perturbation only. Not guaranteed to prevent AI editing or re-identification.",
+                "This applies a small experimental pixel perturbation. It is not a reliable defense: " +
+                    "it will not stop capable AI editing tools, and does not prevent your photo from " +
+                    "being re-edited, reposted, or used to train a model. Treat it as a research " +
+                    "experiment, not a protection you can rely on for sensitive images.",
                 color = PhantomColors.Muted
             )
             Spacer(Modifier.height(20.dp))

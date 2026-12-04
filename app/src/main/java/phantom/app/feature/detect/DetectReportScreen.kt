@@ -17,6 +17,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import phantom.app.core.designsystem.component.PhantomPrimaryButton
 import phantom.app.core.designsystem.component.PhantomScreen
+import phantom.app.core.designsystem.component.ScreenTitle
 import phantom.app.core.designsystem.theme.PhantomColors
 
 @Composable
@@ -27,7 +28,8 @@ fun DetectReportRoute(
     val state by viewModel.state.collectAsState()
     val report = state.report
 
-    PhantomScreen(title = "Inspection report") {
+    PhantomScreen {
+        ScreenTitle("Inspection report", modifier = Modifier.padding(top = 12.dp))
         if (report == null) {
             Text("No report available.", color = PhantomColors.Muted)
         } else {

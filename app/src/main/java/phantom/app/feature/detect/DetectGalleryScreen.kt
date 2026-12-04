@@ -5,6 +5,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -15,12 +16,12 @@ import phantom.app.core.designsystem.component.ErrorBanner
 import phantom.app.core.designsystem.component.MediaGrid
 import phantom.app.core.designsystem.component.PhantomPrimaryButton
 import phantom.app.core.designsystem.component.PhantomScreen
+import phantom.app.core.designsystem.component.ScreenTitle
 import phantom.app.core.designsystem.theme.PhantomColors
 
 @Composable
 fun DetectGalleryRoute(
     viewModel: DetectViewModel,
-    onBack: () -> Unit,
     onInspected: () -> Unit
 ) {
     val state by viewModel.state.collectAsState()
@@ -30,9 +31,14 @@ fun DetectGalleryRoute(
         if (state.report != null) onInspected()
     }
 
-    PhantomScreen(title = "Choose an image", onBack = onBack) {
-        Column(Modifier.fillMaxSize()) {
-            Text("Select one photograph to inspect.", color = PhantomColors.Muted)
+    PhantomScreen {
+        Column(Modifier.fillMaxSize().padding(top = 12.dp)) {
+            ScreenTitle("Choose an image")
+            Text(
+                "Select one photograph to inspect.",
+                color = PhantomColors.Muted,
+                modifier = Modifier.padding(top = 6.dp)
+            )
             Spacer(Modifier.height(12.dp))
 
             MediaGrid(

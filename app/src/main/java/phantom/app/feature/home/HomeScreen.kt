@@ -5,12 +5,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,7 +30,7 @@ import phantom.app.core.designsystem.theme.PhantomColors
 fun HomeRoute(
     onProtectImages: () -> Unit,
     onDetector: () -> Unit,
-    onSettings: () -> Unit,
+    onShare: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
@@ -41,7 +39,7 @@ fun HomeRoute(
         username = state.profile?.username,
         onProtectImages = onProtectImages,
         onDetector = onDetector,
-        onSettings = onSettings
+        onShare = onShare
     )
 }
 
@@ -50,17 +48,13 @@ private fun HomeScreen(
     username: String?,
     onProtectImages: () -> Unit,
     onDetector: () -> Unit,
-    onSettings: () -> Unit
+    onShare: () -> Unit
 ) {
-    PhantomScreen(
-        actions = {
-            IconButton(onClick = onSettings) {
-                Icon(Icons.Default.Settings, contentDescription = "Settings", tint = PhantomColors.Purple)
-            }
-        }
-    ) {
+    PhantomScreen {
         Column(
-            Modifier.fillMaxSize(),
+            Modifier
+                .fillMaxSize()
+                .padding(top = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
@@ -79,9 +73,9 @@ private fun HomeScreen(
 
             Spacer(Modifier.height(26.dp))
 
-            HomeAction(Icons.Default.Shield, "Protect Images", "Apply experimental pixel perturbations", onClick = onProtectImages)
+            HomeAction(Icons.Default.Shield, "Protect Images", "Apply an experimental, imperfect perturbation", onClick = onProtectImages)
             HomeAction(Icons.Default.Search, "AI Image Detector", "Inspect metadata and provenance indicators", onClick = onDetector)
-            HomeAction(Icons.Default.Share, "File Sharing", "Coming soon", enabled = false) {}
+            HomeAction(Icons.Default.Share, "File Sharing", "Coming soon", onClick = onShare)
         }
     }
 }
@@ -91,7 +85,6 @@ private fun HomeAction(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     title: String,
     subtitle: String,
-    enabled: Boolean = true,
     onClick: () -> Unit
 ) {
     Row(
@@ -100,22 +93,19 @@ private fun HomeAction(
             .padding(vertical = 5.dp)
             .clip(RoundedCornerShape(16.dp))
             .background(PhantomColors.Panel)
-            .clickable(enabled = enabled, onClick = onClick)
+            .clickable(onClick = onClick)
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
             icon,
             contentDescription = null,
-            tint = if (enabled) PhantomColors.Purple else PhantomColors.Muted,
+            tint = PhantomColors.Purple,
             modifier = Modifier.padding(end = 14.dp)
         )
         Column(Modifier.weight(1f)) {
-            Text(title, color = if (enabled) PhantomColors.White else PhantomColors.Muted, fontWeight = FontWeight.Bold)
+            Text(title, color = PhantomColors.White, fontWeight = FontWeight.Bold)
             Text(subtitle, color = PhantomColors.Muted, style = MaterialTheme.typography.bodySmall)
-        }
-        if (!enabled) {
-            Text("SOON", color = PhantomColors.Muted, style = MaterialTheme.typography.labelSmall)
         }
     }
 }

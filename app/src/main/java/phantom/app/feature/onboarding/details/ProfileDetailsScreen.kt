@@ -31,8 +31,11 @@ fun ProfileDetailsRoute(
         }
     }
 
-    PhantomScreen {
-        Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) {
+    PhantomScreen(scrollable = true) {
+        Column(
+            Modifier.fillMaxWidth().defaultMinSize(minHeight = 420.dp),
+            verticalArrangement = Arrangement.Center
+        ) {
             SectionKicker("Step 1")
             ScreenTitle("Tell us about you.")
             Text(

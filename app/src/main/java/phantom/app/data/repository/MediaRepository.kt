@@ -79,16 +79,38 @@ class MediaRepositoryImpl @Inject constructor(
         resolver.openInputStream(uri)?.use { it.readBytes() } ?: error("Unable to read selected image.")
     }
 
+    /**
+     * Applies a per-pixel perturbation to the image.
+     *
+     * Be clear-eyed about what this is: a uniform random perturbation like
+     * this is a toy, not a defense. Reliably stopping a modern generative
+     * model from editing a photo is an open research problem — even
+     * purpose-built academic tools (Glaze, PhotoGuard, Fawkes) that run
+     * gradient-based optimization against a *specific target model* are
+     * regularly defeated by a resize, a recompression pass, or simply a
+     * different model than the one they were tuned against. A fixed-amplitude
+     * noise pattern with no knowledge of any target model offers materially
+     * less than that.
+     *
+     * The previous amplitude (±1 per channel) was low enough to be
+     * essentially a no-op once JPEG-recompressed, which is why it had no
+     * visible effect at all. This version uses a larger, still-bounded
+     * amplitude so the perturbation actually survives a save/reload cycle —
+     * but it remains an experimental deterrent, not a guarantee. The UI
+     * copy on the result screen says this plainly and should not be
+     * softened.
+     */
     override suspend fun protectImage(uri: Uri): ByteArray = withContext(Dispatchers.Default) {
         val source = resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it) }
             ?: error("Unable to decode selected image.")
         val bitmap = source.copy(Bitmap.Config.ARGB_8888, true)
+        val amplitude = 10 // +/- per channel; still bounded to avoid visibly degrading the photo
         var seed = (bitmap.width * 73856093) xor (bitmap.height * 19349663)
         fun noise(): Int {
             seed = seed xor (seed shl 13)
             seed = seed xor (seed ushr 17)
             seed = seed xor (seed shl 5)
-            return (seed.toUInt() % 3u).toInt() - 1
+            return (seed.toUInt() % (2u * amplitude.toUInt() + 1u)).toInt() - amplitude
         }
         for (y in 0 until bitmap.height) {
             for (x in 0 until bitmap.width) {

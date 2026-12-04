@@ -3,10 +3,10 @@ package phantom.app.core.designsystem.component
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -20,13 +20,23 @@ import phantom.app.core.designsystem.theme.KickerTextStyle
 import phantom.app.core.designsystem.theme.PhantomBackgroundBrush
 import phantom.app.core.designsystem.theme.PhantomColors
 
-/** Full-screen scaffold shared by every destination: background brush + optional top bar. */
+/**
+ * Background + horizontal padding shared by every screen's content area.
+ *
+ * This no longer renders its own app bar — the app has exactly one
+ * persistent top bar (the PHANTOM wordmark) owned by the root [Scaffold] in
+ * `PhantomApp.kt`, plus a back button there when applicable. A screen that
+ * needs its own heading text uses [SectionKicker] / [ScreenTitle] inline,
+ * the same way every screen in this app already does.
+ *
+ * Set [scrollable] to true for any screen containing text fields: it wraps
+ * the content in a scrolling column and applies [Modifier.imePadding], so
+ * the active field is never hidden behind the on-screen keyboard.
+ */
 @Composable
 fun PhantomScreen(
     modifier: Modifier = Modifier,
-    title: String? = null,
-    onBack: (() -> Unit)? = null,
-    actions: @Composable RowScope.() -> Unit = {},
+    scrollable: Boolean = false,
     content: @Composable ColumnScope.() -> Unit
 ) {
     Box(
@@ -34,54 +44,12 @@ fun PhantomScreen(
             .fillMaxSize()
             .background(PhantomBackgroundBrush)
     ) {
-        Column(Modifier.fillMaxSize()) {
-            if (title != null || onBack != null) {
-                PhantomTopBar(title = title, onBack = onBack, actions = actions)
-            }
-            Column(
-                Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 26.dp),
-                content = content
-            )
-        }
-    }
-}
+        val columnModifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 24.dp)
+            .let { if (scrollable) it.imePadding().verticalScroll(rememberScrollState()) else it }
 
-@Composable
-fun PhantomTopBar(
-    title: String?,
-    onBack: (() -> Unit)?,
-    actions: @Composable RowScope.() -> Unit = {}
-) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .padding(start = 4.dp, end = 12.dp, top = 6.dp, bottom = 2.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        if (onBack != null) {
-            IconButton(onClick = onBack) {
-                Icon(
-                    Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Back",
-                    tint = PhantomColors.Purple
-                )
-            }
-        } else {
-            Spacer(Modifier.width(20.dp))
-        }
-        if (title != null) {
-            Text(
-                title,
-                color = PhantomColors.White,
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.weight(1f).padding(start = if (onBack == null) 16.dp else 0.dp)
-            )
-        } else {
-            Spacer(Modifier.weight(1f))
-        }
-        Row(content = actions)
+        Column(columnModifier, content = content)
     }
 }
 

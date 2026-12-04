@@ -103,3 +103,38 @@ Two things to bring over from your existing checkout, since I couldn't
 regenerate them here: `gradlew`, `gradlew.bat`, and
 `gradle/wrapper/gradle-wrapper.jar` (binary) — I did include a refreshed
 `gradle-wrapper.properties`, build scripts, and `google-services.json`.
+
+## Changelog — UI shell pass (post-Half-1)
+
+- **Persistent chrome.** One root `Scaffold` in `PhantomApp.kt` now owns a
+  single PHANTOM top bar (`PhantomTopBar`) shown on every screen, including
+  the splash state — and a 5-tab bottom nav (`PhantomBottomBar`: Home,
+  Protect, Detect, Share, Profile) shown once the user is past
+  auth/onboarding. Both use Material3's standard `TopAppBar`/`NavigationBar`,
+  which apply status-bar/cutout/gesture-nav insets automatically — no manual
+  insets code needed per screen.
+- **New Profile tab**, replacing the old standalone Settings destination:
+  avatar, account info, an Edit Profile screen, and Sign Out pinned to the
+  bottom of the tab.
+- **Keyboard-aware forms.** Auth, onboarding Profile Details, and Edit
+  Profile now scroll and apply `imePadding()` so fields aren't hidden behind
+  the on-screen keyboard (`PhantomScreen(scrollable = true)`).
+- **Protection algorithm honesty fix.** Raised the perturbation amplitude
+  from the previous near-invisible ±1 (destroyed by any recompression, which
+  is why it visibly did nothing) to ±10, and rewrote the result screen's
+  copy to say plainly that this does not stop capable AI editing tools —
+  see the comment on `MediaRepository.protectImage` for the full reasoning.
+- **Three bugs caught during this pass, before shipping:**
+  1. Edit Profile would have reused the onboarding-only `saveProfileDetails`,
+     which force-advances `onboardingStep` — silently regressing an
+     already-onboarded user back into onboarding on next launch. Added a
+     separate `updateProfileFields` that never touches onboarding state.
+  2. The bottom-nav tab-switch helper initially anchored `popUpTo` on
+     `graph.findStartDestination()`, which stops existing in the back stack
+     once auth/onboarding completes — silently turning into a no-op and
+     letting each tab's back stack grow unbounded. Re-anchored on
+     `Destination.Home`, which is always present once the tabs are visible.
+  3. Wrapping existing `fillMaxSize()` columns in the new scrollable
+     `PhantomScreen` would crash (unbounded height inside a scrollable
+     parent) — fixed by switching those inner columns to `fillMaxWidth()` +
+     `defaultMinSize()`.

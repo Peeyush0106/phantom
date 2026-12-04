@@ -13,6 +13,7 @@ import androidx.navigation.*
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
+import phantom.app.core.designsystem.component.BottomTab
 import phantom.app.feature.auth.AuthOutcome
 import phantom.app.feature.auth.AuthRoute
 import phantom.app.feature.detect.DetectGalleryRoute
@@ -25,10 +26,12 @@ import phantom.app.feature.onboarding.picture.CropEditorRoute
 import phantom.app.feature.onboarding.picture.ProfilePictureRoute
 import phantom.app.feature.onboarding.picture.ProfilePictureViewModel
 import phantom.app.feature.onboarding.walkthrough.WalkthroughRoute
+import phantom.app.feature.profile.EditProfileRoute
+import phantom.app.feature.profile.ProfileRoute
 import phantom.app.feature.protect.ProtectGalleryRoute
 import phantom.app.feature.protect.ProtectResultRoute
 import phantom.app.feature.protect.ProtectViewModel
-import phantom.app.feature.settings.SettingsRoute
+import phantom.app.feature.share.ShareRoute
 
 private const val ANIM_MS = 260
 
@@ -121,20 +124,31 @@ fun PhantomNavHost(
             )
         }
 
-        // ---- Home / Settings ----------------------------------------------------
+        // ---- Home -----------------------------------------------------------------
         composable<Destination.Home> {
             HomeRoute(
-                onProtectImages = { navController.navigate(Destination.ProtectGraph) },
-                onDetector = { navController.navigate(Destination.DetectGraph) },
-                onSettings = { navController.navigate(Destination.Settings) }
+                onProtectImages = { navController.navigateToTab(BottomTab.PROTECT) },
+                onDetector = { navController.navigateToTab(BottomTab.DETECT) },
+                onShare = { navController.navigateToTab(BottomTab.SHARE) }
             )
         }
 
-        composable<Destination.Settings> {
-            SettingsRoute(
-                onBack = { navController.popBackStack() },
-                onSignedOut = { navController.navigateToSignOut() }
-            )
+        // ---- Share ------------------------------------------------------------------
+        composable<Destination.Share> {
+            ShareRoute()
+        }
+
+        // ---- Profile (nested graph) -----------------------------------------------
+        navigation<Destination.ProfileGraph>(startDestination = Destination.Profile) {
+            composable<Destination.Profile> {
+                ProfileRoute(
+                    onEditProfile = { navController.navigate(Destination.EditProfile) },
+                    onSignedOut = { navController.navigateToSignOut() }
+                )
+            }
+            composable<Destination.EditProfile> {
+                EditProfileRoute(onSaved = { navController.popBackStack() })
+            }
         }
 
         // ---- Image Protection (nested graph, shared ViewModel) -----------------
@@ -144,7 +158,6 @@ fun PhantomNavHost(
                 val vm: ProtectViewModel = hiltViewModel(parentEntry)
                 ProtectGalleryRoute(
                     viewModel = vm,
-                    onBack = { navController.popBackStack() },
                     onProtected = { navController.navigate(Destination.ProtectResult) }
                 )
             }
@@ -169,7 +182,6 @@ fun PhantomNavHost(
                 val vm: DetectViewModel = hiltViewModel(parentEntry)
                 DetectGalleryRoute(
                     viewModel = vm,
-                    onBack = { navController.popBackStack() },
                     onInspected = { navController.navigate(Destination.DetectReport) }
                 )
             }

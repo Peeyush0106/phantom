@@ -49,9 +49,11 @@ private fun AuthScreen(
     onModeToggle: () -> Unit,
     onSubmit: () -> Unit
 ) {
-    PhantomScreen {
+    PhantomScreen(scrollable = true) {
         Column(
-            Modifier.fillMaxSize(),
+            Modifier
+                .fillMaxWidth()
+                .defaultMinSize(minHeight = 480.dp),
             verticalArrangement = Arrangement.Center
         ) {
             BrandMark()
